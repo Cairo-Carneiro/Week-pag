@@ -347,6 +347,10 @@ function AdminPage() {
         open={isPalestraModalOpen}
         onOpenChange={setIsPalestraModalOpen}
         palestra={selectedPalestra}
+        onDelete={(p) => {
+          setIsPalestraModalOpen(false);
+          handleDeletePalestra(p);
+        }}
       />
 
       <DeleteConfirmDialog

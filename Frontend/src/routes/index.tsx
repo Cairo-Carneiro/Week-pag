@@ -5,8 +5,12 @@ import EventoDetailPage from "../pages/EventoDetailPage";
 import AdminPage from "../pages/AdminPage";
 import LoginPage from "../pages/LoginPage";
 import PrivateRoute from "./PrivateRoute";
+import RouteError from "./RouteError";
 
 const router = createBrowserRouter([
+  {
+    errorElement: <RouteError />,
+    children: [
     {
         path: "/",
         element: <HomePage />,
@@ -27,6 +31,8 @@ const router = createBrowserRouter([
         path: "/login",
         element: <LoginPage />,
     },
+    ],
+  },
 ]);
 
 export default router;

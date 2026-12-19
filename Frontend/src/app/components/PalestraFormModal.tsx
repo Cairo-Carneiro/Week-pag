@@ -28,12 +28,14 @@ interface PalestraFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   palestra?: Palestra | null; // If provided, edit mode; otherwise, create mode
+  onDelete?: (palestra: Palestra) => void; // Shows "Excluir" button in edit mode
 }
 
 export function PalestraFormModal({
   open,
   onOpenChange,
   palestra,
+  onDelete,
 }: PalestraFormModalProps) {
   const { createPalestra, updatePalestra, loading } = usePalestraStore();
   const isEditMode = !!palestra;
@@ -412,6 +414,16 @@ export function PalestraFormModal({
           </div>
 
           <DialogFooter>
+            {isEditMode && onDelete && palestra && (
+              <button
+                type="button"
+                onClick={() => onDelete(palestra)}
+                className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors font-medium sm:mr-auto"
+                disabled={loading}
+              >
+                Excluir
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onOpenChange(false)}
