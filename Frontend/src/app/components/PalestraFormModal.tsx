@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Clock, ArrowRight } from 'lucide-react';
 import { TimePicker } from './TimePicker';
+import { getPalestraDate, MAX_DAYS_AHEAD } from '@/utils/dateUtils';
 
 interface PalestraFormModalProps {
   open: boolean;
@@ -70,18 +71,14 @@ export function PalestraFormModal({
   // Reset form when palestra changes or modal opens
   useEffect(() => {
     if (open) {
+      setDiaSemana(palestra?.dia ?? '');
       if (palestra) {
         reset(palestra);
         
         // Parse date
         if (palestra.data) {
-          const [day, month] = palestra.data.split('/');
-          if (day && month) {
-            const year = new Date().getFullYear();
-            setDate(new Date(year, parseInt(month, 10) - 1, parseInt(day, 10)));
-          } else {
-            setDate(undefined);
-          }
+          const parsed = getPalestraDate(palestra);
+          setDate(Number.isNaN(parsed.getTime()) ? undefined : parsed);
         } else {
           setDate(undefined);
         }
@@ -188,7 +185,7 @@ export function PalestraFormModal({
           showSuccess('Palestra atualizada!', 'As alterações foram salvas com sucesso.');
           onOpenChange(false);
         } else {
-          showError('Erro ao atualizar', 'Não foi possível atualizar a palestra.');
+          showError('Erro ao atualizar', usePalestraStore.getState().error ?? 'Não foi possível atualizar a palestra.');
         }
       } else {
         const result = await createPalestra(payload);
@@ -196,7 +193,7 @@ export function PalestraFormModal({
           showSuccess('Palestra criada!', 'A nova palestra foi adicionada à agenda.');
           onOpenChange(false);
         } else {
-          showError('Erro ao criar', 'Não foi possível criar a palestra.');
+          showError('Erro ao criar', usePalestraStore.getState().error ?? 'Não foi possível criar a palestra.');
         }
       }
     } catch (error) {
@@ -259,7 +256,10 @@ export function PalestraFormModal({
                   disabled={(date) => {
                     const today = new Date();
                     today.setHours(0, 0, 0, 0);
-                    return date < today;
+                    // A agenda só mostra dias úteis; o limite mantém o ano dedutível
+                    const max = new Date(palestra?.createdAt ?? today);
+                    max.setDate(max.getDate() + MAX_DAYS_AHEAD);
+                    return date < today || date > max || date.getDay() === 0 || date.getDay() === 6;
                   }}
                 />
               </PopoverContent>

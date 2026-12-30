@@ -191,3 +191,24 @@ export const isFuture = (date: Date | string): boolean => {
   d.setHours(0, 0, 0, 0);
   return d > today;
 };
+
+/** Janela em que o ano de uma palestra pode ser deduzido sem ambiguidade */
+export const MAX_DAYS_AHEAD = 182;
+
+/**
+ * A palestra guarda só "DD/MM". O ano é o que deixa a data mais perto
+ * da criação do registro (ex.: criada em dezembro para 04/01 = ano seguinte).
+ */
+export const getPalestraDate = (palestra: { data: string; createdAt?: string }): Date => {
+  const [day, month] = (palestra.data || '').split('/').map(Number);
+  const ref = palestra.createdAt ? new Date(palestra.createdAt) : new Date();
+  const year = ref.getFullYear();
+  const [closest] = [year - 1, year, year + 1]
+    .map((y) => new Date(y, month - 1, day))
+    .sort((a, b) => Math.abs(a.getTime() - ref.getTime()) - Math.abs(b.getTime() - ref.getTime()));
+  return closest;
+};
+
+/** true se a palestra é de hoje ou de uma data futura */
+export const isUpcoming = (palestra: { data: string; createdAt?: string }): boolean =>
+  !isPast(getPalestraDate(palestra));

@@ -29,6 +29,7 @@ import { WeeklyCalendar } from '@/app/components/WeeklyCalendar';
 // Utils
 import { showSuccess, showError } from '@/utils/toast';
 import { Palestra } from '@/types/types';
+import { isUpcoming } from '@/utils/dateUtils';
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -60,6 +61,12 @@ function AdminPage() {
   const [isPalestraModalOpen, setIsPalestraModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [palestraToDelete, setPalestraToDelete] = useState<Palestra | null>(null);
+
+  // Por padrão a lista esconde o que já passou; nada é apagado
+  const [period, setPeriod] = useState<'upcoming' | 'past'>('upcoming');
+  const upcoming = palestras.filter(isUpcoming);
+  const past = palestras.filter((p) => !isUpcoming(p)).reverse(); // mais recentes primeiro
+  const listed = period === 'upcoming' ? upcoming : past;
 
   // Load data on mount
   useEffect(() => {
@@ -120,8 +127,8 @@ function AdminPage() {
 
   // Calculate overall status
   const getOverallStatus = (): 'confirmado' | 'atenção' | 'pendente' => {
-    const pendenteCount = palestras.filter((p) => p.status === 'pendente').length;
-    const atençãoCount = palestras.filter((p) => p.status === 'atenção').length;
+    const pendenteCount = upcoming.filter((p) => p.status === 'pendente').length;
+    const atençãoCount = upcoming.filter((p) => p.status === 'atenção').length;
     
     if (pendenteCount > 0) return 'pendente';
     if (atençãoCount > 0) return 'atenção';
@@ -218,6 +225,25 @@ function AdminPage() {
             {viewMode === 'list' && (
               <div className="mb-6">
                 <FilterBar />
+                <div className="flex gap-2 mt-4">
+                  {([
+                    { value: 'upcoming', label: `Próximas (${upcoming.length})` },
+                    { value: 'past', label: `Anteriores (${past.length})` },
+                  ] as const).map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setPeriod(value)}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        period === value
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -243,7 +269,12 @@ function AdminPage() {
               />
             ) : (
               <div className="grid gap-5">
-                {palestras.map((item) => (
+                {listed.length === 0 && (
+                  <p className="text-center py-8 text-gray-500">
+                    {period === 'upcoming' ? 'Nenhuma palestra futura.' : 'Nenhuma palestra anterior.'}
+                  </p>
+                )}
+                {listed.map((item) => (
                   <AgendaCard
                     key={item.id}
                     item={item}

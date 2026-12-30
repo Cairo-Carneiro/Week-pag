@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 import { Palestra } from '@/types/types';
 import { StatusBadge } from './StatusBadge';
+import { getPalestraDate } from '@/utils/dateUtils';
 
 interface WeeklyCalendarProps {
   palestras: Palestra[];
@@ -64,11 +65,7 @@ export function WeeklyCalendar({ palestras, onPalestraClick, onDayClick }: Weekl
     });
     
     palestras.forEach((palestra) => {
-      // Parse the date from palestra (format: "DD/MM")
-      const [day, month] = palestra.data.split('/').map(Number);
-      const year = new Date().getFullYear();
-      const palestraDate = new Date(year, month - 1, day);
-      const dateKey = palestraDate.toDateString();
+      const dateKey = getPalestraDate(palestra).toDateString();
       
       if (grouped[dateKey]) {
         grouped[dateKey].push(palestra);

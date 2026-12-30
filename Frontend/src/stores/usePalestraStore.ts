@@ -13,21 +13,13 @@ import {
   StatusType,
 } from "../types/types";
 import * as palestraService from "../services/palestraService";
+import { getPalestraDate } from "../utils/dateUtils";
 
 // Helper function to sort palestras chronologically ascending
 const sortPalestrasChronologically = (palestras: Palestra[]) => {
   return [...palestras].sort((a, b) => {
-    // Parse data "DD/MM"
-    const [dayA, monthA] = (a.data || '').split('/').map(Number);
-    const [dayB, monthB] = (b.data || '').split('/').map(Number);
-
-    const mA = monthA || 0;
-    const mB = monthB || 0;
-    if (mA !== mB) return mA - mB; // crescente
-
-    const dA = dayA || 0;
-    const dB = dayB || 0;
-    if (dA !== dB) return dA - dB; // crescente
+    const byDate = getPalestraDate(a).getTime() - getPalestraDate(b).getTime();
+    if (byDate) return byDate; // crescente
 
     // Parse horario "HH:mm - HH:mm"
     const startTimeA = (a.horario || '').split('-')[0]?.trim() || '';
@@ -166,7 +158,7 @@ export const usePalestraStore = create<PalestraState>((set, get) => ({
 
       // Add to local state
       set((state) => ({
-        palestras: [...state.palestras, newPalestra],
+        palestras: sortPalestrasChronologically([...state.palestras, newPalestra]),
         loading: false,
       }));
 
@@ -192,8 +184,8 @@ export const usePalestraStore = create<PalestraState>((set, get) => ({
       if (updatedPalestra) {
         // Update in local state
         set((state) => ({
-          palestras: state.palestras.map((p) =>
-            p.id === id ? updatedPalestra : p,
+          palestras: sortPalestrasChronologically(
+            state.palestras.map((p) => (p.id === id ? updatedPalestra : p)),
           ),
           selectedPalestra:
             state.selectedPalestra?.id === id

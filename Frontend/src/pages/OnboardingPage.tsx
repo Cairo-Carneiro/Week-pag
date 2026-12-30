@@ -4,6 +4,7 @@ import { Clock, MapPin, Users, BookOpen, Settings, CalendarIcon, ArrowLeft } fro
 import { usePalestraStore } from "@/stores/usePalestraStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { StatusBadge } from "@/app/components/StatusBadge";
+import { getPalestraDate } from "@/utils/dateUtils";
 
 function toMinutes(duration: { hour: number; minute: number } | number): number {
   if (typeof duration === 'number') return duration * 60;
@@ -34,15 +35,9 @@ function OnboardingPage() {
 
   const filteredPalestras = useMemo(() => {
     if (!targetDateKey) return palestras;
-    return palestras.filter((palestra) => {
-      if (!palestra.data) return false;
-      const parts = palestra.data.split('/');
-      if (parts.length !== 2) return false;
-      const [day, month] = parts.map(Number);
-      const year = new Date().getFullYear();
-      const palestraDate = new Date(year, month - 1, day);
-      return palestraDate.toDateString() === targetDateKey;
-    });
+    return palestras.filter(
+      (palestra) => getPalestraDate(palestra).toDateString() === targetDateKey,
+    );
   }, [palestras, targetDateKey]);
 
   const handlePalestraClick = (palestraId: string) => {
